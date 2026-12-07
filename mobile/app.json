@@ -1,0 +1,34 @@
+{
+  "expo": {
+    "name": "AI Guardian",
+    "slug": "ai-guardian",
+    "scheme": "aiguardian",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#673AB7",
+    "android": {
+      "package": "com.aiguardian.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#673AB7",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "permissions": []
+    },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.aiguardian.app"
+    },
+    "plugins": [
+      "expo-secure-store",
+      "expo-font"
+    ],
+    "web": {
+      "favicon": "./assets/favicon.png"
+    }
+  }
+}

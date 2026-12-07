@@ -1,0 +1,34 @@
+# Dependencies
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Secrets & environment (never commit real credentials)
+.env
+.env.*
+!.env.example
+*.keystore
+!debug.keystore
+google-services.json
+serviceAccount*.json
+firebase-adminsdk*.json
+
+# Build output
+dist/
+build/
+coverage/
+*.apk
+*.aab
+
+# Android
+.gradle/
+local.properties
+*.iml
+.idea/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
