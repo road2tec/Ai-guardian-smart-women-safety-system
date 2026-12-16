@@ -2,7 +2,10 @@ import type { Server as HttpServer } from 'node:http';
 import { Server as SocketIOServer, type Socket } from 'socket.io';
 import { getEnv } from '../config/env';
 import { logger } from '../config/logger';
+import { LocationSessionModel } from '../models';
+import { recordSessionPoint, stopLocationSession } from '../services/location.service';
 import { verifyAccessToken } from '../utils/tokens';
+import { setSocketServer } from './hub';
 
 interface AuthenticatedSocket extends Socket {
   data: {
@@ -20,6 +23,8 @@ export function createSocketServer(httpServer: HttpServer): SocketIOServer {
       credentials: true,
     },
   });
+
+  setSocketServer(io);
 
   io.use((socket: AuthenticatedSocket, next) => {
     const authToken =
@@ -50,6 +55,66 @@ export function createSocketServer(httpServer: HttpServer): SocketIOServer {
       void socket.join(`user:${userId}`);
       logger.debug({ userId, socketId: socket.id }, 'Socket connected');
     }
+
+    socket.on('location:join', async (payload: { sessionId?: string }) => {
+      if (!userId || !payload?.sessionId) {
+        return;
+      }
+      const session = await LocationSessionModel.findOne({
+        _id: payload.sessionId,
+        userId,
+        isActive: true,
+      }).select('_id');
+      if (session) {
+        void socket.join(`location:${session._id.toString()}`);
+      }
+    });
+
+    socket.on(
+      'location:update',
+      async (payload: {
+        sessionId?: string;
+        lat?: number;
+        lng?: number;
+        accuracy?: number;
+        speed?: number;
+        heading?: number;
+      }) => {
+        if (
+          !userId ||
+          !payload?.sessionId ||
+          typeof payload.lat !== 'number' ||
+          typeof payload.lng !== 'number'
+        ) {
+          return;
+        }
+        const updated = await recordSessionPoint(userId, payload.sessionId, {
+          lat: payload.lat,
+          lng: payload.lng,
+          accuracy: payload.accuracy,
+          speed: payload.speed,
+          heading: payload.heading,
+        });
+        if (updated) {
+          io.to(`location:${updated.id}`).emit('location:broadcast', {
+            sessionId: updated.id,
+            lastLocation: updated.lastLocation,
+          });
+        }
+      },
+    );
+
+    socket.on('location:stop', async (payload: { sessionId?: string }) => {
+      if (!userId || !payload?.sessionId) {
+        return;
+      }
+      try {
+        const stopped = await stopLocationSession(userId, payload.sessionId);
+        io.to(`location:${stopped.id}`).emit('location:stopped', { sessionId: stopped.id });
+      } catch {
+        // Ignore invalid/unauthorized stop events on socket.
+      }
+    });
 
     socket.on('disconnect', reason => {
       logger.debug({ userId, socketId: socket.id, reason }, 'Socket disconnected');

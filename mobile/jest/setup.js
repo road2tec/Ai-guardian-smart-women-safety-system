@@ -29,3 +29,35 @@ jest.mock('@expo/vector-icons', () => {
   const MaterialCommunityIcons = ({ name, ...rest }) => React.createElement(Text, rest, name);
   return { __esModule: true, MaterialCommunityIcons };
 });
+
+jest.mock('expo-location', () => ({
+  Accuracy: { Balanced: 3, High: 4 },
+  requestForegroundPermissionsAsync: jest.fn(async () => ({ status: 'granted' })),
+  requestBackgroundPermissionsAsync: jest.fn(async () => ({ status: 'granted' })),
+  getForegroundPermissionsAsync: jest.fn(async () => ({ status: 'granted' })),
+  getCurrentPositionAsync: jest.fn(async () => ({ coords: { latitude: 18.5204, longitude: 73.8567, accuracy: 10 } })),
+  getLastKnownPositionAsync: jest.fn(async () => ({ coords: { latitude: 18.5204, longitude: 73.8567, accuracy: 10 } })),
+  startLocationUpdatesAsync: jest.fn(async () => undefined),
+  stopLocationUpdatesAsync: jest.fn(async () => undefined),
+  hasStartedLocationUpdatesAsync: jest.fn(async () => false),
+}));
+
+jest.mock('expo-task-manager', () => ({
+  isTaskDefined: jest.fn(() => true),
+  defineTask: jest.fn(),
+}));
+
+jest.mock('expo-sms', () => ({
+  isAvailableAsync: jest.fn(async () => true),
+  sendSMSAsync: jest.fn(async () => ({ result: 'sent' })),
+}));
+
+jest.mock('expo-haptics', () => ({
+  ImpactFeedbackStyle: { Light: 'light', Medium: 'medium', Heavy: 'heavy' },
+  impactAsync: jest.fn(async () => undefined),
+}));
+
+jest.mock('@react-native-community/netinfo', () => ({
+  __esModule: true,
+  default: { fetch: jest.fn(async () => ({ isConnected: true })) },
+}));

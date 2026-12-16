@@ -92,7 +92,7 @@ export function LoginScreen({ navigation }: RootScreenProps<'Login'>) {
               testID="login-password"
             />
             <Pressable
-              onPress={() => navigation.navigate('FeaturePending', { feature: 'forgotPassword' })}
+              onPress={() => navigation.navigate('ForgotPassword')}
               accessibilityRole="link"
               hitSlop={8}
               style={styles.forgot}>

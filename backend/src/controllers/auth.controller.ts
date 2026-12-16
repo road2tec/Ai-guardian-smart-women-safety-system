@@ -3,15 +3,21 @@ import {
   loginUser,
   logoutSession,
   registerUser,
+  requestPasswordResetOtp,
+  resetPasswordWithOtp,
   rotateRefreshToken,
+  verifyPasswordResetOtp,
   type RequestMetadata,
 } from '../services/auth.service';
 import { sendSuccess } from '../utils/apiResponse';
 import type {
+  ForgotPasswordInput,
   LoginInput,
   LogoutInput,
   RefreshInput,
   RegisterInput,
+  ResetPasswordInput,
+  VerifyOtpInput,
 } from '../validators/auth.validator';
 
 function extractMeta(req: Request): RequestMetadata {
@@ -54,6 +60,36 @@ export async function logoutHandler(req: Request, res: Response, next: NextFunct
     const { refreshToken } = req.body as LogoutInput;
     await logoutSession(refreshToken);
     return sendSuccess(res, { loggedOut: true }, 200, 'Logged out.');
+  } catch (err) {
+    return next(err);
+  }
+}
+
+export async function forgotPasswordHandler(req: Request, res: Response, next: NextFunction) {
+  try {
+    const { email } = req.body as ForgotPasswordInput;
+    const result = await requestPasswordResetOtp(email);
+    return sendSuccess(res, result, 200, result.message);
+  } catch (err) {
+    return next(err);
+  }
+}
+
+export async function verifyOtpHandler(req: Request, res: Response, next: NextFunction) {
+  try {
+    const { email, otp } = req.body as VerifyOtpInput;
+    await verifyPasswordResetOtp(email, otp);
+    return sendSuccess(res, { valid: true }, 200, 'Code verified.');
+  } catch (err) {
+    return next(err);
+  }
+}
+
+export async function resetPasswordHandler(req: Request, res: Response, next: NextFunction) {
+  try {
+    const { email, otp, newPassword } = req.body as ResetPasswordInput;
+    await resetPasswordWithOtp(email, otp, newPassword);
+    return sendSuccess(res, { reset: true }, 200, 'Password updated. Please sign in.');
   } catch (err) {
     return next(err);
   }

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StatusBar, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
@@ -16,8 +16,13 @@ import { getEmergencyNumbers } from '../../constants/emergency';
 import type { TabScreenProps } from '../../navigation/types';
 import { useAuthStore } from '../../store/authStore';
 import { useSettingsStore } from '../../store/settingsStore';
+import { useContactsStore } from '../../store/useContactsStore';
+import { useJourneyStore } from '../../store/useJourneyStore';
+import { useLocationStore } from '../../store/useLocationStore';
+import { useSOSStore } from '../../store/useSOSStore';
 import { useAppTheme } from '../../theme';
 import { firstName, greetingFor, initials } from '../../utils/format';
+import { SOSCountdownModal } from '../sos/SOSCountdownModal';
 
 export function HomeScreen({ navigation }: TabScreenProps<'Home'>) {
   const { colors, spacing, radii } = useAppTheme();
@@ -26,10 +31,40 @@ export function HomeScreen({ navigation }: TabScreenProps<'Home'>) {
   const sessionKind = useAuthStore(s => s.sessionKind);
   const profileStale = useAuthStore(s => s.profileStale);
   const countryCode = useSettingsStore(s => s.countryCode);
+  const contacts = useContactsStore(s => s.contacts);
+  const fetchContacts = useContactsStore(s => s.fetchContacts);
+  const isTracking = useLocationStore(s => s.isTracking);
+  const activeJourney = useJourneyStore(s => s.activeJourney);
+  const triggerSos = useSOSStore(s => s.triggerSos);
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [countdownOpen, setCountdownOpen] = useState(false);
+
+  useEffect(() => {
+    if (sessionKind === 'authenticated') {
+      void fetchContacts();
+    }
+  }, [fetchContacts, sessionKind]);
 
   const name = firstName(user?.fullName);
   const numbers = getEmergencyNumbers(countryCode);
+
+  const handleSosPress = () => {
+    if (sessionKind === 'authenticated') {
+      setCountdownOpen(true);
+    } else {
+      setSheetOpen(true);
+    }
+  };
+
+  const confirmSosTrigger = async () => {
+    setCountdownOpen(false);
+    await triggerSos({
+      triggerSource: 'manual',
+      consentForLiveLocation: true,
+      contacts,
+    });
+    navigation.navigate('SOSActive');
+  };
 
   return (
     <View style={[styles.fill, { backgroundColor: colors.backgroundAlt }]} testID="home-screen">
@@ -84,9 +119,11 @@ export function HomeScreen({ navigation }: TabScreenProps<'Home'>) {
           </View>
 
           <View style={[styles.statusPill, { borderRadius: radii.pill, marginTop: spacing.lg }]}>
-            <View style={[styles.dot, { backgroundColor: '#FFFFFF' }]} />
+            <View style={[styles.dot, { backgroundColor: isTracking ? colors.success : '#FFFFFF' }]} />
             <AppText variant="caption" color="#FFFFFF" style={{ marginLeft: spacing.sm }}>
-              Location sharing is off · private by default
+              {isTracking
+                ? 'Live location sharing is active'
+                : 'Location sharing is off · private by default'}
             </AppText>
           </View>
         </GradientBackground>
@@ -102,7 +139,7 @@ export function HomeScreen({ navigation }: TabScreenProps<'Home'>) {
                 borderColor: colors.emergencyContainer,
               },
             ]}>
-            <SOSButton onPress={() => setSheetOpen(true)} size={164} />
+            <SOSButton onPress={handleSosPress} size={164} />
             <AppText variant="h3" center style={{ marginTop: spacing.xs }}>
               Need help right now?
             </AppText>
@@ -134,19 +171,19 @@ export function HomeScreen({ navigation }: TabScreenProps<'Home'>) {
           </AppText>
           <View style={[styles.grid, { gap: spacing.md }]}>
             <StatusTile
-              icon="map-marker-off-outline"
+              icon={isTracking ? 'map-marker-check' : 'map-marker-off-outline'}
               title="Live location"
-              value="Not sharing"
-              tone="neutral"
+              value={isTracking ? 'Sharing' : 'Not sharing'}
+              tone={isTracking ? 'good' : 'neutral'}
               onPress={() => navigation.navigate('Location')}
               testID="tile-location"
             />
             <StatusTile
               icon="brain"
               title="AI safety"
-              value="No assessment yet"
+              value="Open risk & chat"
               tone="info"
-              onPress={() => navigation.navigate('FeaturePending', { feature: 'risk' })}
+              onPress={() => navigation.navigate('Assistant')}
               testID="tile-ai"
             />
           </View>
@@ -154,17 +191,21 @@ export function HomeScreen({ navigation }: TabScreenProps<'Home'>) {
             <StatusTile
               icon="account-heart-outline"
               title="Trusted contacts"
-              value="Add your first contact"
-              tone="warning"
+              value={
+                contacts.length > 0
+                  ? `${contacts.length} contact${contacts.length > 1 ? 's' : ''}`
+                  : 'Add your first contact'
+              }
+              tone={contacts.length > 0 ? 'good' : 'warning'}
               onPress={() => navigation.navigate('Contacts')}
               testID="tile-contacts"
             />
             <StatusTile
-              icon="microphone-off"
-              title="Voice SOS"
-              value="Off"
-              tone="neutral"
-              onPress={() => navigation.navigate('FeaturePending', { feature: 'assistant' })}
+              icon="map-marker-path"
+              title="Safe journey"
+              value={activeJourney ? activeJourney.destinationLabel : 'Idle'}
+              tone={activeJourney ? 'info' : 'neutral'}
+              onPress={() => navigation.navigate('SafeJourney')}
               testID="tile-voice"
             />
           </View>
@@ -175,19 +216,19 @@ export function HomeScreen({ navigation }: TabScreenProps<'Home'>) {
           </AppText>
           <Card style={{ paddingHorizontal: spacing.xs }}>
             <View style={styles.actions}>
-              <QuickAction icon="account-group" label="Contacts" onPress={() => navigation.navigate('Contacts')} />
+              <QuickAction icon="phone-alert" label="Emergency" onPress={() => setSheetOpen(true)} />
               <QuickAction
                 icon="map-marker-path"
                 label="Safe journey"
                 accent="secondary"
-                onPress={() => navigation.navigate('FeaturePending', { feature: 'journey' })}
+                onPress={() => navigation.navigate('SafeJourney')}
               />
               <QuickAction icon="crosshairs-gps" label="Live location" onPress={() => navigation.navigate('Location')} />
               <QuickAction
                 icon="history"
                 label="History"
                 accent="secondary"
-                onPress={() => navigation.navigate('FeaturePending', { feature: 'history' })}
+                onPress={() => navigation.navigate('EmergencyHistory')}
               />
             </View>
           </Card>
@@ -229,6 +270,12 @@ export function HomeScreen({ navigation }: TabScreenProps<'Home'>) {
       </ScrollView>
 
       <EmergencySheet visible={sheetOpen} onClose={() => setSheetOpen(false)} />
+      <SOSCountdownModal
+        visible={countdownOpen}
+        seconds={user?.sosCountdownSeconds ?? 5}
+        onCancel={() => setCountdownOpen(false)}
+        onConfirm={() => void confirmSosTrigger()}
+      />
     </View>
   );
 }

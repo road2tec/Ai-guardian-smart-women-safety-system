@@ -4,8 +4,10 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon, type IconName } from '../components';
 import { HomeScreen } from '../screens/home/HomeScreen';
+import { TrustedContactsScreen } from '../screens/contacts/TrustedContactsScreen';
+import { LiveLocationScreen } from '../screens/location/LiveLocationScreen';
+import { AIAssistantScreen } from '../screens/ai/AIAssistantScreen';
 import { ProfileScreen } from '../screens/profile/ProfileScreen';
-import { PendingTab } from '../screens/common/FeaturePendingScreen';
 import { useAppTheme } from '../theme';
 import type { MainTabParamList } from './types';
 
@@ -36,10 +38,6 @@ function renderTabIcon(name: keyof MainTabParamList, activeBg: string) {
   return TabIcon;
 }
 
-const ContactsTab = () => <PendingTab feature="contacts" />;
-const LocationTab = () => <PendingTab feature="location" />;
-const AssistantTab = () => <PendingTab feature="assistant" />;
-
 export function MainTabs() {
   const { colors, typography } = useAppTheme();
   const insets = useSafeAreaInsets();
@@ -63,9 +61,9 @@ export function MainTabs() {
         tabBarIcon: renderTabIcon(route.name, colors.primaryContainer),
       })}>
       <Tab.Screen name="Home" component={HomeScreen} />
-      <Tab.Screen name="Contacts" component={ContactsTab} />
-      <Tab.Screen name="Location" component={LocationTab} />
-      <Tab.Screen name="Assistant" component={AssistantTab} />
+      <Tab.Screen name="Contacts" component={TrustedContactsScreen} />
+      <Tab.Screen name="Location" component={LiveLocationScreen} />
+      <Tab.Screen name="Assistant" component={AIAssistantScreen} />
       <Tab.Screen name="Profile" component={ProfileScreen} />
     </Tab.Navigator>
   );

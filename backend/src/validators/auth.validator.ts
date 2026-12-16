@@ -52,7 +52,47 @@ export const logoutBodySchema = z.object({
   refreshToken: z.string().min(1).optional(),
 });
 
+export const forgotPasswordBodySchema = z.object({
+  email: emailSchema,
+});
+
+export const verifyOtpBodySchema = z.object({
+  email: emailSchema,
+  otp: z.string().trim().regex(/^\d{6}$/, 'Enter the 6-digit verification code'),
+});
+
+export const resetPasswordBodySchema = z.object({
+  email: emailSchema,
+  otp: z.string().trim().regex(/^\d{6}$/, 'Enter the 6-digit verification code'),
+  newPassword: passwordSchema,
+});
+
+export const updateProfileBodySchema = z.object({
+  fullName: z
+    .string()
+    .trim()
+    .min(2, 'Enter your full name')
+    .max(80, 'Name is too long')
+    .regex(/^[^0-9!@#$%^&*()_+=[\]{};:"\\|<>?/~`]+$/, 'Use letters only')
+    .optional(),
+  phone: phoneSchema.optional(),
+  countryCode: z.string().trim().toUpperCase().min(2).max(5).optional(),
+  themePreference: z.enum(['light', 'dark', 'system']).optional(),
+  sosCountdownSeconds: z.number().int().min(3).max(15).optional(),
+  voiceSOSEnabled: z.boolean().optional(),
+});
+
+export const fcmTokenBodySchema = z.object({
+  token: z.string().trim().min(10, 'Invalid FCM token').max(512),
+  platform: z.enum(['android', 'ios']).default('android'),
+});
+
 export type RegisterInput = z.infer<typeof registerBodySchema>;
 export type LoginInput = z.infer<typeof loginBodySchema>;
 export type RefreshInput = z.infer<typeof refreshBodySchema>;
 export type LogoutInput = z.infer<typeof logoutBodySchema>;
+export type ForgotPasswordInput = z.infer<typeof forgotPasswordBodySchema>;
+export type VerifyOtpInput = z.infer<typeof verifyOtpBodySchema>;
+export type ResetPasswordInput = z.infer<typeof resetPasswordBodySchema>;
+export type UpdateProfileInput = z.infer<typeof updateProfileBodySchema>;
+export type FcmTokenInput = z.infer<typeof fcmTokenBodySchema>;

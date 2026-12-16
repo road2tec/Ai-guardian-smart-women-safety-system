@@ -5,7 +5,11 @@ import { SplashScreen } from '../screens/splash/SplashScreen';
 import { OnboardingScreen } from '../screens/onboarding/OnboardingScreen';
 import { LoginScreen } from '../screens/auth/LoginScreen';
 import { RegisterScreen } from '../screens/auth/RegisterScreen';
+import { ForgotPasswordScreen } from '../screens/auth/ForgotPasswordScreen';
 import { FeaturePendingScreen } from '../screens/common/FeaturePendingScreen';
+import { SafeJourneyScreen } from '../screens/journey/SafeJourneyScreen';
+import { EmergencyHistoryScreen } from '../screens/history/EmergencyHistoryScreen';
+import { SOSActiveScreen } from '../screens/sos/SOSActiveScreen';
 import { useAuthStore } from '../store/authStore';
 import { useSettingsStore } from '../store/settingsStore';
 import { useAppTheme } from '../theme';
@@ -49,6 +53,9 @@ export function RootNavigator() {
         {authStatus === 'authenticated' ? (
           <Stack.Group>
             <Stack.Screen name="Main" component={MainTabs} options={{ animation: 'fade' }} />
+            <Stack.Screen name="SafeJourney" component={SafeJourneyScreen} />
+            <Stack.Screen name="EmergencyHistory" component={EmergencyHistoryScreen} />
+            <Stack.Screen name="SOSActive" component={SOSActiveScreen} />
             <Stack.Screen name="FeaturePending" component={FeaturePendingScreen} />
           </Stack.Group>
         ) : (
@@ -58,6 +65,7 @@ export function RootNavigator() {
             ) : null}
             <Stack.Screen name="Login" component={LoginScreen} options={{ animation: 'fade' }} />
             <Stack.Screen name="Register" component={RegisterScreen} />
+            <Stack.Screen name="ForgotPassword" component={ForgotPasswordScreen} />
             <Stack.Screen name="FeaturePending" component={FeaturePendingScreen} />
           </Stack.Group>
         )}

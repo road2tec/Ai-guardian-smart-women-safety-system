@@ -8,7 +8,8 @@ import Animated, {
   type SharedValue,
 } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { AppText, Button, GradientBackground, Icon } from '../../components';
+import { AppText, Button, EmergencySheet, GradientBackground, Icon } from '../../components';
+import { getEmergencyNumbers } from '../../constants/emergency';
 import { ONBOARDING_SLIDES, type OnboardingSlide } from '../../constants/onboarding';
 import { useSettingsStore } from '../../store/settingsStore';
 import { useAppTheme } from '../../theme';
@@ -85,9 +86,12 @@ export function OnboardingScreen() {
   const { width } = useWindowDimensions();
   const { colors, spacing, radii } = useAppTheme();
   const completeOnboarding = useSettingsStore(s => s.completeOnboarding);
+  const countryCode = useSettingsStore(s => s.countryCode);
+  const emergency = getEmergencyNumbers(countryCode);
   const listRef = useRef<FlatList<OnboardingSlide>>(null);
   const scrollX = useSharedValue(0);
   const [index, setIndex] = useState(0);
+  const [sheetOpen, setSheetOpen] = useState(false);
   const isLast = index === ONBOARDING_SLIDES.length - 1;
 
   const onScroll = useAnimatedScrollHandler(e => {
@@ -110,18 +114,31 @@ export function OnboardingScreen() {
             {index + 1} / {ONBOARDING_SLIDES.length}
           </AppText>
         </View>
-        {!isLast ? (
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs }}>
           <Pressable
-            onPress={() => completeOnboarding()}
+            onPress={() => setSheetOpen(true)}
             accessibilityRole="button"
-            accessibilityLabel="Skip introduction"
-            hitSlop={12}
-            style={styles.skip}>
-            <AppText variant="bodyStrong" muted>
-              Skip
+            accessibilityLabel={`Emergency Call ${emergency.general}`}
+            hitSlop={8}
+            style={[styles.emergencyPill, { backgroundColor: colors.emergencyContainer, borderRadius: radii.pill }]}>
+            <Icon name="alarm-light" size={14} color={colors.emergency} />
+            <AppText variant="label" color={colors.emergency} style={{ marginLeft: 4 }}>
+              SOS {emergency.general}
             </AppText>
           </Pressable>
-        ) : null}
+          {!isLast ? (
+            <Pressable
+              onPress={() => completeOnboarding()}
+              accessibilityRole="button"
+              accessibilityLabel="Skip introduction"
+              hitSlop={12}
+              style={styles.skip}>
+              <AppText variant="bodyStrong" muted>
+                Skip
+              </AppText>
+            </Pressable>
+          ) : null}
+        </View>
       </View>
 
       <AnimatedFlatList
@@ -158,6 +175,7 @@ export function OnboardingScreen() {
           onPress={next}
         />
       </View>
+      <EmergencySheet visible={sheetOpen} onClose={() => setSheetOpen(false)} />
     </SafeAreaView>
   );
 }
@@ -172,6 +190,7 @@ const styles = StyleSheet.create({
   },
   skip: { minHeight: 48, justifyContent: 'center', paddingHorizontal: 8 },
   stepPill: { paddingHorizontal: 12, paddingVertical: 6 },
+  emergencyPill: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 10, paddingVertical: 6, minHeight: 36 },
   slide: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   heroHalo: { width: 252, height: 252, borderRadius: 126, padding: 14, alignItems: 'center', justifyContent: 'center' },
   hero: { width: 224, height: 224, padding: 10 },

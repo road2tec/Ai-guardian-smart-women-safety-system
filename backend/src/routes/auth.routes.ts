@@ -2,17 +2,23 @@ import { Router } from 'express';
 import rateLimit from 'express-rate-limit';
 import { getEnv } from '../config/env';
 import {
+  forgotPasswordHandler,
   loginHandler,
   logoutHandler,
   refreshHandler,
   registerHandler,
+  resetPasswordHandler,
+  verifyOtpHandler,
 } from '../controllers/auth.controller';
 import { validateBody } from '../middleware/validate';
 import {
+  forgotPasswordBodySchema,
   loginBodySchema,
   logoutBodySchema,
   refreshBodySchema,
   registerBodySchema,
+  resetPasswordBodySchema,
+  verifyOtpBodySchema,
 } from '../validators/auth.validator';
 
 export function createAuthRouter() {
@@ -35,6 +41,9 @@ export function createAuthRouter() {
   router.post('/login', authLimiter, validateBody(loginBodySchema), loginHandler);
   router.post('/refresh', authLimiter, validateBody(refreshBodySchema), refreshHandler);
   router.post('/logout', validateBody(logoutBodySchema), logoutHandler);
+  router.post('/forgot-password', authLimiter, validateBody(forgotPasswordBodySchema), forgotPasswordHandler);
+  router.post('/verify-otp', authLimiter, validateBody(verifyOtpBodySchema), verifyOtpHandler);
+  router.post('/reset-password', authLimiter, validateBody(resetPasswordBodySchema), resetPasswordHandler);
 
   return router;
 }

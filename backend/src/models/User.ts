@@ -9,7 +9,13 @@ export interface UserDocument extends Document {
   isEmailVerified: boolean;
   isPhoneVerified: boolean;
   emergencyCountryCode: string;
+  themePreference: 'light' | 'dark' | 'system';
+  sosCountdownSeconds: number;
+  voiceSOSEnabled: boolean;
   fcmTokens: string[];
+  resetOtpHash: string | null;
+  resetOtpExpiresAt: Date | null;
+  resetOtpAttempts: number;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -24,7 +30,13 @@ const userSchema = new Schema<UserDocument>(
     isEmailVerified: { type: Boolean, default: false },
     isPhoneVerified: { type: Boolean, default: false },
     emergencyCountryCode: { type: String, default: 'IN', uppercase: true, trim: true, maxlength: 5 },
+    themePreference: { type: String, enum: ['light', 'dark', 'system'], default: 'system' },
+    sosCountdownSeconds: { type: Number, default: 5, min: 3, max: 15 },
+    voiceSOSEnabled: { type: Boolean, default: false },
     fcmTokens: { type: [String], default: [] },
+    resetOtpHash: { type: String, default: null, select: false },
+    resetOtpExpiresAt: { type: Date, default: null, select: false },
+    resetOtpAttempts: { type: Number, default: 0, select: false },
   },
   {
     timestamps: true,

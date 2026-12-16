@@ -24,7 +24,11 @@ export type RootStackParamList = {
   Onboarding: undefined;
   Login: undefined;
   Register: undefined;
+  ForgotPassword: undefined;
   Main: NavigatorScreenParams<MainTabParamList>;
+  SafeJourney: undefined;
+  EmergencyHistory: undefined;
+  SOSActive: undefined;
   FeaturePending: { feature: PendingFeature };
 };
 

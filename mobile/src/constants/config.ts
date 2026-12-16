@@ -8,10 +8,13 @@
  */
 const DEFAULT_DEV_API = 'http://10.0.2.2:5000/api';
 
-const envApi = process.env.EXPO_PUBLIC_API_BASE_URL?.trim();
+const envApi = process.env.EXPO_PUBLIC_API_BASE_URL?.trim() || process.env.EXPO_PUBLIC_API_URL?.trim();
+const resolvedApi = envApi || DEFAULT_DEV_API;
+const envSocket = process.env.EXPO_PUBLIC_SOCKET_URL?.trim();
 
 export const config = {
-  apiBaseUrl: envApi || DEFAULT_DEV_API,
+  apiBaseUrl: resolvedApi,
+  socketUrl: envSocket || resolvedApi.replace(/\/api\/?$/, ''),
   requestTimeoutMs: 15000,
   appName: 'AI Guardian',
   appVersion: '0.1.0',
